@@ -1,0 +1,20 @@
+# Tests de camra_version.h + vérification que les en-têtes compilent pour Windows (MinGW-w64).
+name: tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils
+        run: sudo apt-get update -q && sudo apt-get install -y -q g++-mingw-w64-x86-64-posix
+      - name: Tests
+        run: g++ -std=c++17 -Wall -Wextra -Werror -I. tests/version_test.cpp -o version_test && ./version_test
+      - name: camra_update.h compile pour Windows
+        run: |
+          printf '#include "camra_update.h"\nint main(){ camra::Updates().Start("camraa/voicemod"); return camra::Updates().Available(); }\n' > t.cpp
+          x86_64-w64-mingw32-g++-posix -std=c++17 -Wall -Wextra -Werror -DUNICODE -D_UNICODE -I. t.cpp -o t.exe -static -lwinhttp -lversion -lshell32
