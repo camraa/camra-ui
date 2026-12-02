@@ -5,7 +5,8 @@ Code commun de **Camra Voice** (`camraa/voicemod`) et **Camra Software** (`camra
 | Fichier | Contenu |
 |---|---|
 | `macui.h` | habillage façon macOS pour Dear ImGui (fenêtre sans cadre, pastilles, interrupteurs, barre latérale) |
-| `camra_update.h` | prévient quand une nouvelle version est publiée dans les Releases GitHub (liens : `-lwinhttp -lversion`) |
+| `camra_update.h` | mises à jour : vérifie les Releases GitHub, télécharge, vérifie le SHA-256 et installe la nouvelle version (liens : `-lwinhttp -lversion -lbcrypt`) |
+| `camra_update_ui.h` | le bouton correspondant (Installer → Téléchargement → Redémarrer) |
 | `camra_version.h` | lecture et comparaison des numéros de version (testé : `tests/version_test.cpp`) |
 
 ## Utilisation
@@ -18,5 +19,6 @@ puis mets le nouveau commit dans `CAMRA_UI_REV` des deux dépôts.
 #include "camra_update.h"
 camra::Updates().Start("camraa/voicemod");     // au démarrage
 if (camra::Updates().Available()) { /* "Version " + camra::Updates().Latest() + " disponible" */ }
-camra::Updates().OpenPage();                   // ouvre la page de téléchargement
+camra::UpdateButton(w, h, couleur, "Camra-Voice.exe", "Camra-Voice-Setup.exe", QuitApp);   // barre latérale
+camra::Updates().FinishAtExit();               // tout à la fin de wWinMain : relance la nouvelle version
 ```

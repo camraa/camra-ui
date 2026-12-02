@@ -28,6 +28,15 @@ int main() {
     Check("réponse « Not Found » : rien", LatestTag("{\"message\":\"Not Found\"}") == "");
     Check("réponse tronquée : rien", LatestTag("{\"tag_name\": \"v1.3") == "" && LatestTag("") == "");
 
+    const std::string h1(64, 'a'), h2 = std::string(63, 'B') + "c";
+    std::string sums = h1 + "  Camra-Voice.exe\n" + h2 + " *Camra-Voice-Setup.exe\r\n";
+    Check("empreinte trouvée (format sha256sum)", ExpectedHash(sums, "Camra-Voice.exe") == h1);
+    Check("empreinte trouvée (mode binaire *, mise en minuscules)", ExpectedHash(sums, "Camra-Voice-Setup.exe") == std::string(63, 'b') + "c");
+    Check("fichier absent : rien", ExpectedHash(sums, "Autre.exe") == "");
+    Check("nom proche refusé", ExpectedHash(sums, "Voice.exe") == "");
+    Check("empreinte non hexadécimale refusée", ExpectedHash(std::string(64, 'z') + "  a.exe", "a.exe") == "");
+    Check("SHA256.txt vide : rien", ExpectedHash("", "a.exe") == "");
+
     printf("\n%s\n", fails == 0 ? "TOUT EST OK" : "ECHEC(S)");
     return fails == 0 ? 0 : 1;
 }

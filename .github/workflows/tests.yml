@@ -16,5 +16,5 @@ jobs:
         run: g++ -std=c++17 -Wall -Wextra -Werror -I. tests/version_test.cpp -o version_test && ./version_test
       - name: camra_update.h compile pour Windows
         run: |
-          printf '#include "camra_update.h"\nint main(){ camra::Updates().Start("camraa/voicemod"); return camra::Updates().Available(); }\n' > t.cpp
-          x86_64-w64-mingw32-g++-posix -std=c++17 -Wall -Wextra -Werror -DUNICODE -D_UNICODE -I. t.cpp -o t.exe -static -lwinhttp -lversion -lshell32
+          printf '#include "camra_update.h"\nint main(){ camra::Updates().Start("camraa/voicemod"); camra::Updates().Install("a.exe", "b.exe"); camra::Updates().FinishAtExit(); return camra::Updates().Available(); }\n' > t.cpp
+          x86_64-w64-mingw32-g++-posix -std=c++17 -Wall -Wextra -Werror -DUNICODE -D_UNICODE -I. t.cpp -o t.exe -static -lwinhttp -lversion -lbcrypt -lshell32

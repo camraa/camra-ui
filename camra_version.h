@@ -57,4 +57,29 @@ inline std::string LatestTag(const std::string& json) {
     return json.substr(q1 + 1, q2 - q1 - 1);
 }
 
+// Empreinte SHA-256 (64 caractères hexadécimaux, minuscules) d'un fichier dans un SHA256.txt
+// au format de sha256sum (« empreinte  nom » ou « empreinte *nom ») ; "" s'il n'y est pas.
+inline std::string ExpectedHash(const std::string& sums, const std::string& name) {
+    size_t pos = 0;
+    while (pos < sums.size()) {
+        size_t end = sums.find('\n', pos);
+        if (end == std::string::npos) end = sums.size();
+        std::string line = sums.substr(pos, end - pos);
+        pos = end + 1;
+        while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+        if (line.size() < 66) continue;
+        std::string hash = line.substr(0, 64), rest = line.substr(64);
+        size_t i = 0;
+        while (i < rest.size() && (rest[i] == ' ' || rest[i] == '*')) i++;
+        if (i == 0 || rest.substr(i) != name) continue;
+        bool hex = true;
+        for (char& c : hash) {
+            c = (char)tolower((unsigned char)c);
+            if (!isxdigit((unsigned char)c)) hex = false;
+        }
+        if (hex) return hash;
+    }
+    return "";
+}
+
 }  // namespace camra
