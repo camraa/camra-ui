@@ -206,7 +206,8 @@ public:
             // installateur NSIS en silencieux : il ferme l'app, la remplace et la relance (onInstSuccess)
             ShellExecuteW(nullptr, L"runas", target.c_str(), L"/S", nullptr, SW_SHOWNORMAL);
         } else {
-            STARTUPINFOW si = { sizeof si };
+            STARTUPINFOW si = {};
+            si.cb = sizeof si;
             PROCESS_INFORMATION pi = {};
             std::wstring cmd = L"\"" + target + L"\"";
             if (CreateProcessW(target.c_str(), &cmd[0], nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &pi)) {
