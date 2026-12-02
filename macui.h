@@ -249,10 +249,14 @@ inline void TrafficLights(HWND hwnd, ImVec2 pos) {
     float r = 6.5f * S, gap = 20 * S;
     ImDrawList* dl = ImGui::GetForegroundDrawList();
     ImVec2 old = ImGui::GetCursorScreenPos();
-    ImGui::SetCursorScreenPos(ImVec2(pos.x - r - 2 * S, pos.y - r - 2 * S));
-    ImGui::InvisibleButton("##lights", ImVec2(gap * 2 + r * 2 + 4 * S, r * 2 + 4 * S));
+    ImVec2 a(pos.x - r - 2 * S, pos.y - r - 2 * S), b(a.x + gap * 2 + r * 2 + 4 * S, a.y + r * 2 + 4 * S);
+    ImGui::SetCursorScreenPos(a);
+    ImGui::InvisibleButton("##lights", ImVec2(b.x - a.x, b.y - a.y));
     Hit();
-    bool groupHov = ImGui::IsItemHovered();
+    // Survol et clic lus directement sur la souris : une fenêtre enfant (barre latérale) posée par-dessus
+    // prendrait sinon le survol, et les pastilles ne réagiraient plus.
+    bool groupHov = ImGui::IsMouseHoveringRect(a, b, false);
+    static int pressed = -1;
     bool active = GetForegroundWindow() == hwnd;
     const ImVec4 cols[3] = { ImVec4(1.0f, 0.373f, 0.341f, 1), ImVec4(0.996f, 0.737f, 0.180f, 1), ImVec4(0.157f, 0.784f, 0.251f, 1) };
     ImVec2 m = ImGui::GetIO().MousePos;
@@ -268,9 +272,12 @@ inline void TrafficLights(HWND hwnd, ImVec2 pos) {
             if (i == 0) { dl->AddLine(ImVec2(c.x - s, c.y - s), ImVec2(c.x + s, c.y + s), g, th); dl->AddLine(ImVec2(c.x - s, c.y + s), ImVec2(c.x + s, c.y - s), g, th); }
             if (i == 1) dl->AddLine(ImVec2(c.x - s * 1.2f, c.y), ImVec2(c.x + s * 1.2f, c.y), g, th);
             if (i == 2) { dl->AddLine(ImVec2(c.x - s * 1.2f, c.y), ImVec2(c.x + s * 1.2f, c.y), g, th); dl->AddLine(ImVec2(c.x, c.y - s * 1.2f), ImVec2(c.x, c.y + s * 1.2f), g, th); }
-            if (dx * dx + dy * dy <= (r + 3 * S) * (r + 3 * S) && ImGui::IsMouseReleased(0)) clicked = i;
+            bool inside = dx * dx + dy * dy <= (r + 3 * S) * (r + 3 * S);
+            if (inside && ImGui::IsMouseClicked(0)) pressed = i;
+            if (inside && ImGui::IsMouseReleased(0) && pressed == i) clicked = i;
         }
     }
+    if (ImGui::IsMouseReleased(0)) pressed = -1;
     ImGui::SetCursorScreenPos(old);
     if (clicked == 0) PostMessageW(hwnd, WM_CLOSE, 0, 0);
     if (clicked == 1) ShowWindow(hwnd, SW_MINIMIZE);
